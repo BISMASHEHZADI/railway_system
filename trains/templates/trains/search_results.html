@@ -1,0 +1,110 @@
+{% extends 'trains/base.html' %}
+
+{% block title %}Search Results - Railway Station System{% endblock %}
+
+{% block content %}
+<div class="search-form">
+    <h2>Search Trains by City</h2>
+    <form method="get" action="{% url 'trains:search_trains' %}">
+        <div class="form-group">
+            <label for="city">Enter City Name:</label>
+            <input type="text" id="city" name="city" value="{{ query }}" placeholder="e.g., Mumbai, Delhi, Bangalore" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Search Type:</label>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="search_type" value="from" {% if search_type == 'from' %}checked{% endif %}>
+                    Trains FROM this city
+                </label>
+                <label>
+                    <input type="radio" name="search_type" value="to" {% if search_type == 'to' %}checked{% endif %}>
+                    Trains TO this city
+                </label>
+                <label>
+                    <input type="radio" name="search_type" value="via" {% if search_type == 'via' %}checked{% endif %}>
+                    Trains VIA this city
+                </label>
+                <label>
+                    <input type="radio" name="search_type" value="all" {% if search_type == 'all' %}checked{% endif %}>
+                    All trains (From/To/Via)
+                </label>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn">🔍 Search Trains</button>
+        <a href="{% url 'trains:home' %}" class="btn" style="background-color: #95a5a6; margin-left: 10px;">🏠 Back to Home</a>
+    </form>
+</div>
+
+{% if query %}
+    <h2>Search Results for "{{ query }}" 
+        {% if search_type == 'from' %}(Trains FROM {{ query }})
+        {% elif search_type == 'to' %}(Trains TO {{ query }})
+        {% elif search_type == 'via' %}(Trains VIA {{ query }})
+        {% else %}(All trains related to {{ query }})
+        {% endif %}
+    </h2>
+    
+    {% if trains %}
+        <p style="color: #666; margin-bottom: 20px;">Found {{ trains|length }} train{{ trains|length|pluralize }}:</p>
+        
+        {% for train in trains %}
+            <div class="train-card">
+                <div class="train-number">
+                    <a href="{% url 'trains:train_detail' train.number %}" style="color: #2c3e50; text-decoration: none;">
+                        {{ train.number }} - {{ train.name }}
+                    </a>
+                    <span class="train-type">{{ train.get_train_type_display }}</span>
+                </div>
+                
+                <div class="train-route">
+                    <strong>{{ train.source_station.name }}</strong> ({{ train.source_station.city.name }})
+                    ➜
+                    <strong>{{ train.destination_station.name }}</strong> ({{ train.destination_station.city.name }})
+                </div>
+                
+                <div class="train-time">
+                    <strong>Departure:</strong> {{ train.departure_time|time:"H:i" }} | 
+                    <strong>Arrival:</strong> {{ train.arrival_time|time:"H:i" }}
+                </div>
+                
+                <div style="color: #666; font-size: 0.9em; margin-top: 8px;">
+                    <strong>Running Days:</strong> {{ train.get_running_days_display }}
+                </div>
+                
+                <div style="margin-top: 10px;">
+                    <a href="{% url 'trains:train_detail' train.number %}" class="btn" style="font-size: 14px; padding: 8px 15px;">
+                        View Route Details →
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-results">
+            <h3>🚫 No trains found</h3>
+            <p>No trains were found 
+                {% if search_type == 'from' %}departing from
+                {% elif search_type == 'to' %}arriving at
+                {% elif search_type == 'via' %}passing through
+                {% else %}related to
+                {% endif %}
+                "{{ query }}".
+            </p>
+            <p>Please try:</p>
+            <ul style="text-align: left; display: inline-block; margin-top: 15px;">
+                <li>Checking the spelling of the city name</li>
+                <li>Using a different search type</li>
+                <li>Trying a nearby city name</li>
+                <li>Adding some sample data to the system</li>
+            </ul>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="no-results">
+        <h3>Please enter a city name to search for trains</h3>
+        <a href="{% url 'trains:home' %}" class="btn">🏠 Go to Home</a>
+    </div>
+{% endif %}
+{% endblock %}

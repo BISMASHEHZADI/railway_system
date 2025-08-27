@@ -1,0 +1,66 @@
+{% extends 'trains/base.html' %}
+
+{% block title %}Home - Railway Station System{% endblock %}
+
+{% block content %}
+<div class="search-form">
+    <h2>Search Trains by City</h2>
+    <form method="get" action="{% url 'trains:search_trains' %}">
+        <div class="form-group">
+            <label for="city">Enter City Name:</label>
+            <input type="text" id="city" name="city" placeholder="e.g., Mumbai, Delhi, Bangalore" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Search Type:</label>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="search_type" value="from" checked>
+                    Trains FROM this city
+                </label>
+                <label>
+                    <input type="radio" name="search_type" value="to">
+                    Trains TO this city
+                </label>
+                <label>
+                    <input type="radio" name="search_type" value="via">
+                    Trains VIA this city
+                </label>
+                <label>
+                    <input type="radio" name="search_type" value="all">
+                    All trains (From/To/Via)
+                </label>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn">🔍 Search Trains</button>
+    </form>
+</div>
+
+<div class="search-form">
+    <h2>Quick City Search</h2>
+    <p>Click on a city to search for trains departing from there:</p>
+    {% if cities %}
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+            {% for city in cities %}
+                <a href="{% url 'trains:search_trains' %}?city={{ city.name }}&search_type=from" 
+                   class="btn" style="background-color: #27ae60; font-size: 14px; padding: 8px 15px;">
+                    {{ city.name }}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="color: #666; font-style: italic;">No cities available. Please add some cities and stations first.</p>
+    {% endif %}
+</div>
+
+<div class="search-form">
+    <h2>How to Use</h2>
+    <ul style="color: #555; line-height: 1.8;">
+        <li><strong>FROM:</strong> Find all trains that depart from the specified city</li>
+        <li><strong>TO:</strong> Find all trains that arrive at the specified city</li>
+        <li><strong>VIA:</strong> Find all trains that pass through the specified city</li>
+        <li><strong>ALL:</strong> Find trains that depart from, arrive at, or pass through the city</li>
+    </ul>
+</div>
+{% endblock %}

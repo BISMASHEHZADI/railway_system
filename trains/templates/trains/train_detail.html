@@ -1,0 +1,117 @@
+{% extends 'trains/base.html' %}
+
+{% block title %}{{ train.number }} - {{ train.name }} - Railway Station System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="javascript:history.back()" class="btn" style="background-color: #95a5a6;">← Back</a>
+    <a href="{% url 'trains:home' %}" class="btn" style="background-color: #95a5a6; margin-left: 10px;">🏠 Home</a>
+</div>
+
+<div class="train-card">
+    <div class="train-number" style="font-size: 1.5em; margin-bottom: 15px;">
+        {{ train.number }} - {{ train.name }}
+        <span class="train-type">{{ train.get_train_type_display }}</span>
+    </div>
+    
+    <div class="train-route" style="font-size: 1.2em; margin-bottom: 15px;">
+        <strong>{{ train.source_station.name }}</strong> ({{ train.source_station.city.name }})
+        ➜
+        <strong>{{ train.destination_station.name }}</strong> ({{ train.destination_station.city.name }})
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+        <div>
+            <strong>Departure Time:</strong> {{ train.departure_time|time:"H:i" }}
+        </div>
+        <div>
+            <strong>Arrival Time:</strong> {{ train.arrival_time|time:"H:i" }}
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <strong>Running Days:</strong> {{ train.get_running_days_display }}
+    </div>
+</div>
+
+{% if routes %}
+<div class="train-card">
+    <h3>Complete Route</h3>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <thead>
+                <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Stop #</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Station</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">City</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Arrival</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Departure</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Platform</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Distance (km)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for route in routes %}
+                <tr {% if forloop.counter0|divisibleby:2 %}style="background-color: #f8f9fa;"{% endif %}>
+                    <td style="padding: 10px; border: 1px solid #dee2e6; font-weight: bold;">{{ route.stop_number }}</td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        <strong>{{ route.station.name }}</strong><br>
+                        <small style="color: #666;">({{ route.station.code }})</small>
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">{{ route.station.city.name }}</td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        {% if route.arrival_time %}
+                            {{ route.arrival_time|time:"H:i" }}
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        {% if route.departure_time %}
+                            {{ route.departure_time|time:"H:i" }}
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        {% if route.platform %}
+                            {{ route.platform }}
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #dee2e6;">
+                        {% if route.distance_from_source %}
+                            {{ route.distance_from_source }} km
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="train-card">
+    <h3>Route Information</h3>
+    <p style="color: #666; font-style: italic;">Complete route information is not available for this train.</p>
+    <p style="color: #555;">This train runs from <strong>{{ train.source_station.name }}</strong> to <strong>{{ train.destination_station.name }}</strong>.</p>
+</div>
+{% endif %}
+
+<div class="train-card">
+    <h3>Search Related Trains</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+        <a href="{% url 'trains:search_trains' %}?city={{ train.source_station.city.name }}&search_type=from" 
+           class="btn" style="background-color: #27ae60; font-size: 14px; padding: 8px 15px;">
+            Trains from {{ train.source_station.city.name }}
+        </a>
+        <a href="{% url 'trains:search_trains' %}?city={{ train.destination_station.city.name }}&search_type=to" 
+           class="btn" style="background-color: #e74c3c; font-size: 14px; padding: 8px 15px;">
+            Trains to {{ train.destination_station.city.name }}
+        </a>
+    </div>
+</div>
+{% endblock %}

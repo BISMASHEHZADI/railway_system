@@ -1,0 +1,20 @@
+{% extends 'trains/base.html' %}
+
+{% block title %}Train Not Found - Railway Station System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="javascript:history.back()" class="btn" style="background-color: #95a5a6;">← Back</a>
+    <a href="{% url 'trains:home' %}" class="btn" style="background-color: #95a5a6; margin-left: 10px;">🏠 Home</a>
+</div>
+
+<div class="no-results">
+    <h3>🚫 Train Not Found</h3>
+    <p>Train number "<strong>{{ train_number }}</strong>" was not found in our database.</p>
+    <p>Please check the train number and try again.</p>
+    
+    <div style="margin-top: 30px;">
+        <a href="{% url 'trains:home' %}" class="btn">🔍 Search for Trains</a>
+    </div>
+</div>
+{% endblock %}
